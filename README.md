@@ -1,3 +1,7 @@
+# Phase 08 — Native Vietnamese Transformer / Bare-metal bridge
+
+[Phase 08 experimental source](08-vi-native-os/) · [CI evidence](https://github.com/xulytiengviet/vi.llm.asm/actions/workflows/vi-native-os.yml)
+
 # VI.LLM.ASM — Vietnamese extension by Long Ngo (MIT)
 
 [Web Lab](https://xulytiengviet.github.io/vi.llm.asm/) · [Manual / architecture / benchmark](07-vi-base27-lab/manual.html) · [Stable gates](07-vi-base27-lab/STABLE.md) · [Phase 07](07-vi-base27-lab/)

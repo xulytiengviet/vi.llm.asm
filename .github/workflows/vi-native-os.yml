@@ -1,0 +1,27 @@
+name: VI Native Transformer and Bare Metal
+on:
+  push:
+    branches: [main]
+    paths: ['08-vi-native-os/**','03-minigpt-train/**','shared/**','07-vi-base27-lab/converter/**','.github/workflows/vi-native-os.yml']
+  pull_request:
+    paths: ['08-vi-native-os/**','03-minigpt-train/**','shared/**','07-vi-base27-lab/converter/**','.github/workflows/vi-native-os.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: sudo apt-get update && sudo apt-get install -y nasm binutils gcc make python3 qemu-system-x86 grub-common
+      - run: python3 08-vi-native-os/verify.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vi-native-os-evidence
+          path: build/vi-native/
+          if-no-files-found: warn
