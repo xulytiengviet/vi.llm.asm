@@ -8,6 +8,10 @@ try:
         b=p.chromium.launch()
         page=b.new_page()
         page.goto(f"http://127.0.0.1:{s.server_port}/cdn/v0.4.0/index.html")
+        for section in ["model","architecture","training","tradeoffs","usecases","reproduce"]:
+            assert page.locator("#"+section).count()==1
+        assert page.locator("#architecture tbody tr").count()==5
+        assert page.locator("#training tbody tr").count()==9
         result=page.evaluate("""async()=>{const a=VILLM.selfTest();const m=await VILLM.loadModel();const r=await (await fetch('model.json')).json();if(m.generate('toiy ',12)!==r.samples[0])throw Error('UMD parity');const esm=await import('./vi-llm.mjs');const n=await esm.loadModel();if(n.generate('chugj ta ',12)!==r.samples[1])throw Error('ESM parity');return a}""")
         assert result["ok"]
         b.close()
