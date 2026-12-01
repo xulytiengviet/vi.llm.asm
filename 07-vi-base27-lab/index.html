@@ -13,9 +13,9 @@ toiy hocr wony wuw</textarea><button id="fit">[ TRAIN + EVALUATE ]</button><pre 
 <section id="usage"><h2>05 / REPRODUCE</h2><pre>git clone https://github.com/xulytiengviet/vi.llm.asm.git
 cd vi.llm.asm/07-vi-base27-lab
 make test
-node reproduce.cjs /path/to/authorized-converter.js
+node reproduce.cjs converter/CONVERTER.JS
 python3 verify_repro.py
-python3 -m http.server 8000</pre><p>Converter không được phân phối kèm. Kiểm tra hash, phiên bản và selfTest. Việc chuẩn hóa bỏ hoa/dấu câu; giải mã canonical có thể mơ hồ. Linux x86-64 hoặc WSL2, GCC, Python 3, Node.js.</p></section></main></div><footer>VI.LLM.ASM // Long Ngo phát triển phần tiếng Việt // MIT // CVNSS4.0 converter separately licensed.</footer>
+python3 -m http.server 8000 --bind 127.0.0.1</pre><p>Converter tích hợp nguyên bản, giấy phép riêng. Kiểm tra hash, phiên bản và selfTest. Việc chuẩn hóa bỏ hoa/dấu câu; giải mã canonical có thể mơ hồ. Linux x86-64 hoặc WSL2, GCC, Python 3, Node.js.</p></section></main></div><footer>VI.LLM.ASM // Long Ngo phát triển phần tiếng Việt // MIT // CVNSS4.0 converter separately licensed.</footer>
 <script src="converter/CONVERTER.JS" integrity="sha256-gTfN8JSURPXnzsIVvvyTkddocBydr8X5Otzz0OWLpwg="></script>
 <script>
 "use strict";
