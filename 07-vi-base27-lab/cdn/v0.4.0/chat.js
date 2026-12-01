@@ -51,13 +51,13 @@ else {if(!validCVSS(raw))throw Error("CVSS trực tiếp không hợp lệ: alph
 return {output,source:name,turns:[user,{role:"assistant",content:raw}]};
 }
 $("chat-send").onclick=async()=>{
-if(busy)return;const ticket=++serial,mode=$("chat-mode").value,format=$("chat-format").value,raw=$("chat-input").value;ctrl=new AbortController();const signal=ctrl.signal;setBusy(true);text("chat-status","[ RUNNING ] "+mode);let timer;
+if(busy)return;const ticket=++serial,mode=$("chat-mode").value,format=$("chat-format").value,raw=$("chat-input").value;const requestController=new AbortController();ctrl=requestController;const signal=requestController.signal;setBusy(true);text("chat-status","[ RUNNING ] "+mode);let timer;
 try{if(!sdk.selfTest().ok)throw Error("SDK selfTest");
 const input=prepare(raw,format);if(!input.base27&&mode==="local")throw Error("Không có ký hiệu Base27 để sinh local. IR Quốc ngữ vẫn được bảo toàn.");if(input.canonical===false&&mode!=="local")throw Error("CVSS đầu vào không qua canonical roundtrip; dùng Quốc ngữ hoặc sửa mã.");
 let result;
 if(mode==="local"){const n=Number($("chat-steps").value);if(!Number.isInteger(n)||n<1||n>32)throw Error("Local: 1–32 ký hiệu mới.");
-timer=setTimeout(()=>ctrl?.abort(),30000);model=model||await sdk.loadModel({signal});clearTimeout(timer);if(ticket!==serial)return;const g=await model.generateIRAsync(input.base27,n,{signal,onProgress:p=>{if(ticket===serial)text("chat-status","[ GENERATING ] "+p.generated+"/"+p.budget)}});result={source:"VI-SMOKE-22K / IR constrained",output:{original:g.cvss,cvss:g.cvss,base27:g.cvss,cqn:g.cqn,ir:g.ir,note:"Chỉ hiển thị phần sinh mới; từ vựng có kiểm duyệt, lựa chọn CQN rõ ràng. Không bảo đảm câu có nghĩa hoặc đúng ý."}}}
-else{timer=setTimeout(()=>ctrl.abort(),90000);result=await cloud(mode,input,signal)}
+timer=setTimeout(()=>requestController.abort(),30000);model=model||await sdk.loadModel({signal});clearTimeout(timer);if(ticket!==serial)return;const g=await model.generateIRAsync(input.base27,n,{signal,onProgress:p=>{if(ticket===serial)text("chat-status","[ GENERATING ] "+p.generated+"/"+p.budget)}});result={source:"VI-SMOKE-22K / IR constrained",output:{original:g.cvss,cvss:g.cvss,base27:g.cvss,cqn:g.cqn,ir:g.ir,note:"Chỉ hiển thị phần sinh mới; từ vựng có kiểm duyệt, lựa chọn CQN rõ ràng. Không bảo đảm câu có nghĩa hoặc đúng ý."}}}
+else{timer=setTimeout(()=>requestController.abort(),90000);result=await cloud(mode,input,signal)}
 if(ticket!==serial)return;
 append("USER",input,format.toUpperCase());append("ASSISTANT",result.output,result.source);
 records.push({schema:"vi-chat-v2",mode,source:result.source,input,output:result.output,training_ready:false});if(records.length>50)records.shift();

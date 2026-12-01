@@ -1,4 +1,4 @@
-import "./vi-llm.js";
+import "./vi-llm.js?rev=cir-sync-2";
 const sdk=globalThis.VILLM;
 if(!sdk)throw Error("VILLM initialization failed");
 export default sdk;
