@@ -13,3 +13,6 @@ Outputs in build/vi-native: corpus.json, training.log, vi-smoke.ckpt, host.log, 
 
 ## VI-SMOKE-22K model card
 See [CDN model card](https://xulytiengviet.github.io/vi.llm.asm/cdn/v0.4.0/#model) for parameter breakdown, synthetic corpus and actual validation curve, intended use, limits, and runtime parity. 22,368 FP32 parameters (89,472 weight bytes), 90,048-byte AGPT checkpoint, context 32. Intended for end-to-end pipeline smoke and teaching, not production Vietnamese generation. Two fixed greedy prompts verified; no full logits or independent language quality claim.
+
+## CVNSS4.0 Generative Chat Studio
+CDN Chat has explicit local Base27 generation, online DeepSeek Teacher (CQN generation then converter) and experimental direct CVSS output with alphabet/canonical roundtrip rejection. No automatic fallback, no persistent key/history; explicit JSONL export with training_ready=false. DeepSeek is not CVNSS-trained and cannot replace native student. Tests mock external API; live API requires user key and CORS support. See [Chat](https://xulytiengviet.github.io/vi.llm.asm/cdn/v0.4.0/#chat).
