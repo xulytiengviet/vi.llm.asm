@@ -14,7 +14,7 @@ return Object.freeze({weights:()=>w.slice(),generate(prompt,steps=12){let a=ids(
 // CIR v1: exact CQN transport and reviewed-lexicon constrained generation are distinct.
 const IR_VERSION="cvnss-cir-v1";
 // Small reviewed Vietnamese syllable lexicon (not a dictionary of all Vietnamese).
-const REVIEWED="tôi yêu tiếng việt chúng ta học mỗi ngày máy tính xử lý ngôn ngữ bé đọc sách viết chữ nghe nhạc gió thổi qua vườn xanh hoa nở đẹp quyển về khoa giúp hiểu thế giới phở nóng bánh mì cơm và nước kỹ sư nghiên cứu thuật toán rô bốt đường phố đông người xe chạy chậm hãy giữ gìn môi trường bảo vệ rừng sáng nay trời mưa chiều nắng một có câu chuyện khác nhau để cùng xin chào bạn là rất vui gặp của không trong trên với được đang làm việc này đó như thế nào cảm ơn vì sao đất biển quê hương hòa bình công nghệ phát triển tri thức tương lai".split(" ");
+const REVIEWED="a tôi yêu tiếng việt chúng ta học mỗi ngày máy tính xử lý ngôn ngữ bé đọc sách viết chữ nghe nhạc gió thổi qua vườn xanh hoa nở đẹp quyển về khoa giúp hiểu thế giới phở nóng bánh mì cơm và nước kỹ sư nghiên cứu thuật toán rô bốt đường phố đông người xe chạy chậm hãy giữ gìn môi trường bảo vệ rừng sáng nay trời mưa chiều nắng một có câu chuyện khác nhau để cùng xin chào bạn là rất vui gặp của không trong trên với được đang làm việc này đó như thế nào cảm ơn vì sao đất biển quê hương hòa bình công nghệ phát triển tri thức tương lai".split(" ");
 const lex=new Map();
 for(const word of REVIEWED){const code=normalize(word),i=cv.inspectWord(code,"cvss");if(!/^[a-z]+$/.test(code)||!i.sources.length)continue;const row=lex.get(code)||new Set();row.add(word);lex.set(code,row)}
 // Exclude collisions within the reviewed vocabulary rather than guess.
@@ -24,7 +24,8 @@ function encodeIR(source){
 if(typeof source!=="string"||source.length>20000)throw Error("IR source bounds");
 const nfc=source.normalize("NFC"),cvss=cv.fromCqn(nfc).cvss,canonical=cv.fromCvss(cvss).cqn;
 // Sidecar is necessary for non-injective encoding, casing, punctuation and Unicode normalization.
-return {schema:IR_VERSION,codec:cv.VERSION,kind:"source",cvss,base27:normalize(nfc),restore:canonical===source?null:source};
+const base27=cvss.toLowerCase().replace(/[^a-z]+/g," ").trim();
+return {schema:IR_VERSION,codec:cv.VERSION,kind:"source",cvss,base27,projection_lossy:true,restore:canonical===source?null:source};
 }
 function decodeIR(ir){
 if(!ir||ir.schema!==IR_VERSION||ir.codec!==cv.VERSION||typeof ir.cvss!=="string"||typeof ir.base27!=="string")throw Error("IR schema/codec");

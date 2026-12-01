@@ -14,8 +14,7 @@ const normalized=raw.toLowerCase();if(!validCVSS(normalized))throw Error("CVSS c
 const ir=sdk.ir.validateGenerated(normalized.trim()),cqn=sdk.ir.decode(ir);
 return {original:raw,format,cqn,cvss:raw,base27:normalized,canonical:true,ir};
 }
-const cqn=raw.normalize("NFC"),cvss=sdk.codec.fromCqn(cqn).cvss,base27=sdk.normalize(cqn);
-const ir=sdk.ir.encode(raw);return {original:raw,format,cqn:sdk.ir.decode(ir),cvss,base27,ir};
+const ir=sdk.ir.encode(raw);return {original:raw,format,cqn:sdk.ir.decode(ir),cvss:ir.cvss,base27:ir.base27,ir};
 }
 function previewCVSS(s){return sdk.codec.fromCvss(s).cqn}
 function append(role,rec,source){
