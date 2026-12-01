@@ -14,3 +14,6 @@ Open http://localhost:8000. Browser accepts the exact licensed converter through
 Expected fixture: 23 converter tests, 27 Base27 mappings, 1002 native dot cases, 729 logits parity, 16/39 held-out character predictions. Four synthetic training sentences and two synthetic test sentences; not independent quality benchmark. No transitions across documents. Case/punctuation discarded; canonical conversion ambiguous. Keep original text separately.
 
 Local reference report from 2026-12-01: Linux x86-64, GCC 14.2, Node 22.16. New lab code follows MIT; converter is separately licensed. No claim of Stable. Independent corpus, browser integration testing, device measurements, and actual NanoLLM training are pending.
+
+## Architecture and correct use
+Read [Vietnamese manual](manual.html#architecture), [upstream phases](manual.html#phases), [benchmark methodology](manual.html#benchmark) and [scope](manual.html#scope). Phase 07 is an independent experimental extension; upstream performance figures are not VI results. No change to upstream Qwen3 tokenizer/weights. Browser runs JS reference; native uses Python plus GNU assembly scalar dot kernel. Long Ngo develops the Vietnamese extension under MIT; original upstream notices and separate converter license remain.

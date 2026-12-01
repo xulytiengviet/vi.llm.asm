@@ -64,7 +64,12 @@ with sync_playwright() as pw:
         checks.append("real licensed converter end-to-end")
     page.get_by_role("link",name="[MANUAL / INSTALL]").click()
     expect(page.locator("h1")).to_contain_text("HƯỚNG DẪN")
-    checks.append("manual navigation")
+    for section in ["architecture","phases","optimization","benchmark","scope"]:
+        expect(page.locator("#"+section)).to_be_visible()
+    assert page.locator("#phases tbody tr").count()==7
+    assert page.locator("#benchmark tbody tr").count()==5
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    checks.append("manual navigation and architecture/benchmark/scope")
     assert not errors, errors
     b.close()
 if server: server.shutdown()
