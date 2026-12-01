@@ -1,0 +1,6 @@
+CVNSS4.0 Converter 5.0.0-audit-safe
+Copyright / quyền riêng: Long Ngo (theo chỉ dẫn chủ sở hữu).
+Bản nguyên gốc được tích hợp vào VI.LLM.ASM theo yêu cầu của chủ sở hữu.
+Không thuộc MIT License của phần mã nguồn Lab. Việc công khai tệp để chạy trang không cấp quyền tái phân phối, sửa đổi hoặc cấp phép lại ngoài quyền được chủ sở hữu cho phép.
+SHA-256: 8137cdf0949444f5e7cec215befc9391d768701c9dafc5f93adcf3d0e58ba708
+Git blob: 1d9d336bf19d8aa59807761cf02f99f35718748e

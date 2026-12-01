@@ -20,7 +20,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: make -C 07-vi-base27-lab test
-      - run: mkdir -p site && cp 07-vi-base27-lab/index.html 07-vi-base27-lab/manual.html 07-vi-base27-lab/evidence.json site/
+      - run: |
+          cd 07-vi-base27-lab
+          node reproduce.cjs converter/CONVERTER.JS
+          python3 verify_repro.py
+      - run: mkdir -p site && cp 07-vi-base27-lab/index.html 07-vi-base27-lab/manual.html 07-vi-base27-lab/evidence.json 07-vi-base27-lab/directory.html site/ && cp -r 07-vi-base27-lab/assets 07-vi-base27-lab/converter site/
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

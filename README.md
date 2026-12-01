@@ -2,7 +2,7 @@
 
 [Web Lab](https://xulytiengviet.github.io/vi.llm.asm/) · [Manual / architecture / benchmark](07-vi-base27-lab/manual.html) · [Stable gates](07-vi-base27-lab/STABLE.md) · [Phase 07](07-vi-base27-lab/)
 
-**0.3 RC1 — not Stable.** Vietnamese extension preserves the upstream phases and notices. Upstream benchmark figures below are historical upstream results, not newly verified results. Engine/kernel bytes exclude model weights, tokenizer and runtime memory. Qwen3 Q8_0 upstream decode comparison is +18–36% for Linux engine; ~54% at 4 threads compares bare-metal KVM with llama.cpp. Phase 07 is a separate Base27 bigram reference, not a Qwen3 port or a trained Vietnamese LLM.
+**0.3 RC2 — not Stable.** Vietnamese extension preserves the upstream phases and notices. Upstream benchmark figures below are historical upstream results, not newly verified results. Engine/kernel bytes exclude model weights, tokenizer and runtime memory. Qwen3 Q8_0 upstream decode comparison is +18–36% for Linux engine; ~54% at 4 threads compares bare-metal KVM with llama.cpp. Phase 07 is a separate Base27 bigram reference, not a Qwen3 port or a trained Vietnamese LLM.
 
 <div align="center">
 
@@ -144,3 +144,5 @@ Building an external port, language binding, or downstream OS on `llm.asm`? Host
 We keep `main` strictly focused on zero-bloat x86-64 assembly, bare-metal OSes, hypervisors, and in-kernel ML with hard numerical verification. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before opening a PR.
 
 **License:** [MIT](LICENSE)
+
+Phase 07 RC2 includes a Pascal-inspired directory UI and the original CVNSS4.0 converter under separate rights. See [converter notice](07-vi-base27-lab/converter/NOTICE.txt).
