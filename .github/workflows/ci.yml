@@ -13,7 +13,7 @@ on:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -25,11 +25,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
       - name: Install toolchain
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends nasm binutils file
+          sudo apt-get install -y --no-install-recommends nasm binutils file gcc make python3 nodejs libjson-c-dev
       - name: make all
         run: make all
       - name: make check-all
@@ -39,6 +39,15 @@ jobs:
           make -C 06-zero-app-os
           test -f 06-zero-app-os/build/zero-app-os.elf
           ls -lh 06-zero-app-os/build/zero-app-os.elf
+      - name: Build Phase 4 hypervisor (compile only)
+        run: make -C 04-ring1-kernel-surgeon hv
+      - name: Phase 5 userspace parity (no privileged hooks)
+        run: |
+          make -C 05-ebpf-jev src/parity_check
+          cd 05-ebpf-jev
+          ./src/parity_check ml/out/ebpf_jev_model.bin ml/out/parity_vectors.json
+      - name: Phase 7 Vietnamese Assembly
+        run: make -C 07-vi-base27-lab test
       - name: Kernel is a valid Multiboot 1 image
         run: |
           sudo apt-get install -y --no-install-recommends grub-common
@@ -62,7 +71,7 @@ jobs:
       RAM: ${{ matrix.size == '1.7b' && '4G' || '2G' }}
       MODEL: models/qwen3-${{ matrix.size }}-q8_0.asmbin
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
 
       - name: Install toolchain
         run: |
@@ -99,7 +108,7 @@ jobs:
 
       - name: Restore converted model cache
         id: model-cache
-        uses: actions/cache@v6
+        uses: actions/cache@v4
         with:
           path: ${{ env.MODEL }}
           # The pinned HF revision + SHA-256 hashes live in ci_fetch_model.sh,
@@ -136,8 +145,39 @@ jobs:
 
       - name: Upload serial logs
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: serial-logs-${{ matrix.size }}
           path: build/ci-logs/
           if-no-files-found: ignore
+
+  browser:
+    name: Browser E2E (${{ matrix.engine }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps ${{ matrix.engine }}
+      - run: python 07-vi-base27-lab/browser_test.py --engine ${{ matrix.engine }}
+
+  gate:
+    name: Integrated CI gate (not certification)
+    runs-on: ubuntu-latest
+    needs: [build, smoke, browser]
+    if: always()
+    steps:
+      - env:
+          BUILD: ${{ needs.build.result }}
+          SMOKE: ${{ needs.smoke.result }}
+          BROWSER: ${{ needs.browser.result }}
+        run: |
+          printf 'build=%s smoke=%s browser=%s\n' "$BUILD" "$SMOKE" "$BROWSER"
+          test "$BUILD" = success && test "$SMOKE" = success && test "$BROWSER" = success

@@ -1,3 +1,9 @@
+# VI.LLM.ASM — Vietnamese extension by Long Ngo (MIT)
+
+[Web Lab](https://xulytiengviet.github.io/vi.llm.asm/) · [Manual](07-vi-base27-lab/manual.html) · [Stable gates](07-vi-base27-lab/STABLE.md) · [Phase 07](07-vi-base27-lab/)
+
+**0.3 RC1 — not Stable.** Vietnamese extension preserves the upstream phases and notices. Upstream benchmark figures below are historical upstream results, not newly verified results.
+
 <div align="center">
 
 # llm.asm
