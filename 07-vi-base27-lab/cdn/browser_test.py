@@ -22,6 +22,14 @@ try:
         page.wait_for_function("document.querySelector('#chat-status').textContent.includes('[ DONE ]')")
         assert page.locator("#chat-log article").count()==2
         assert "cvnss-cir-v1" in page.locator("#chat-log").text_content()
+        assert "cir-sync-2" in page.locator("#sdk-health").text_content()
+        page.select_option("#chat-format","cvss")
+        page.locator("#chat-confirm-cqn").fill("oà")
+        page.locator("#chat-input").fill(page.evaluate("VILLM.ir.encode('oà').cvss"))
+        page.locator("#chat-send").click()
+        page.wait_for_function("document.querySelector('#chat-status').textContent.includes('[ DONE ]')")
+        assert "oà" in page.locator("#chat-log").text_content()
+        page.select_option("#chat-format","cqn")
         page.select_option("#chat-mode","teacher")
         page.locator("#ds-key").fill("sk-mock-test")
         calls=[]

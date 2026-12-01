@@ -6,7 +6,8 @@ const cv=typeof module==="object"&&module.exports?module.exports:root.CVNSSConve
 if(!cv||cv.VERSION!=="5.0.0-audit-safe")throw Error("CVNSS4.0 missing");
 const A=" abcdefghijklmnopqrstuvwxyz", L=2,D=32,H=2,F=64,T=32,V=27,P=22368,HD=D/H;
 const base=typeof document!=="undefined"&&document.currentScript?.src?new URL(".",document.currentScript.src).href:null;
-function normalize(s){if(typeof s!=="string"||s.length>100000)throw Error("Expected text <=100000 chars");const v=cv.fromCqn(s.normalize("NFC")).cvss;if(/[^\x00-\x7f]/.test(v))throw Error("non ASCII CVSS");return v.toLowerCase().replace(/[^a-z]+/g," ").trim()}
+const project=v=>v.toLowerCase().replace(/[^a-z]+/g," ").trim();
+function normalize(s){if(typeof s!=="string"||s.length>100000)throw Error("Expected text <=100000 chars");return project(cv.fromCqn(s.normalize("NFC")).cvss)}
 function ids(s){if(typeof s!=="string"||/[^a-z ]/.test(s))throw Error("Base27 only: space and a-z");return Array.from(s,c=>A.indexOf(c))}
 function trits(i){if(!Number.isInteger(i)||i<0||i>26)throw Error("Base27 ID 0..26");return [Math.floor(i/9)-1,Math.floor(i/3)%3-1,i%3-1]}
 function bigram(train){if(typeof train!=="string"||train.length>100000)throw Error("training text");const w=new Uint8Array(729);let n=0;for(const line of train.split(/\r?\n/)){const a=ids(line);for(let i=1;i<a.length;i++){const j=a[i]*27+a[i-1];w[j]=Math.min(127,w[j]+1);n++}}if(!n)throw Error("No transitions");function predict(i){let best=-1,m=0;for(let j=0;j<27;j++){let s=w[j*27+i];if(s>m){best=j;m=s}}return best}
@@ -20,11 +21,15 @@ for(const word of REVIEWED){const code=normalize(word),i=cv.inspectWord(code,"cv
 // Exclude collisions within the reviewed vocabulary rather than guess.
 for(const [k,v] of lex)if(v.size!==1)lex.delete(k);
 const codes=[...lex.keys()].sort();
+// Prefix index: minimum remaining characters per edge, built once.
+const prefixEdges=new Map();
+for(const word of codes)for(let i=0;i<word.length;i++){const p=word.slice(0,i),id=A.indexOf(word[i]),m=prefixEdges.get(p)||new Map();m.set(id,Math.min(m.get(id)??Infinity,word.length-i));prefixEdges.set(p,m)}
+const minWord=Math.min(...codes.map(w=>w.length));
 function encodeIR(source){
 if(typeof source!=="string"||source.length>20000)throw Error("IR source bounds");
 const nfc=source.normalize("NFC"),cvss=cv.fromCqn(nfc).cvss,canonical=cv.fromCvss(cvss).cqn;
 // Sidecar is necessary for non-injective encoding, casing, punctuation and Unicode normalization.
-const base27=cvss.toLowerCase().replace(/[^a-z]+/g," ").trim();
+const base27=project(cvss);
 return {schema:IR_VERSION,codec:cv.VERSION,kind:"source",cvss,base27,projection_lossy:true,restore:canonical===source?null:source};
 }
 function decodeIR(ir){
@@ -33,7 +38,7 @@ if(ir.kind==="source"){
 if(ir.restore!==null&&typeof ir.restore!=="string")throw Error("IR restore tag");
 const source=ir.restore===null?cv.fromCvss(ir.cvss).cqn:ir.restore;
 const check=encodeIR(source);
-if(check.cvss!==ir.cvss||check.base27!==ir.base27||check.restore!==ir.restore)throw Error("IR source mismatch");
+if(check.cvss!==ir.cvss||check.base27!==ir.base27||check.restore!==ir.restore||ir.projection_lossy!==true)throw Error("IR source mismatch");
 return source;
 }
 if(ir.kind!=="generated"||ir.lexicon!=="vi-smoke-reviewed-v1"||!Array.isArray(ir.words)||ir.words.length<1||ir.words.length>4096)throw Error("IR generated schema");
@@ -51,7 +56,8 @@ return {code,cqn,policy:"reviewed-lexicon",converterCandidates:[...i.candidates]
 });
 return {schema:IR_VERSION,codec:cv.VERSION,kind:"generated",lexicon:"vi-smoke-reviewed-v1",cvss:s,base27:s,words};
 }
-const irAPI=Object.freeze({version:IR_VERSION,encode:encodeIR,decode:decodeIR,validateGenerated:generatedIR,lexicon:()=>codes.map(code=>({code,cqn:[...lex.get(code)][0]}))});
+function resolveCVSS(code,source){if(typeof code!=="string"||!code.trim()||code.length>20000||typeof source!=="string"||!source.trim())throw Error("Cần CVSS và Quốc ngữ xác nhận.");const ir=encodeIR(source);if(code!==ir.cvss&&code!==ir.base27)throw Error("CVSS không khớp Quốc ngữ xác nhận; không tự sửa.");return ir}
+const irAPI=Object.freeze({version:IR_VERSION,encode:encodeIR,decode:decodeIR,resolveCVSS,validateGenerated:generatedIR,lexicon:()=>codes.map(code=>({code,cqn:[...lex.get(code)][0]}))});
 
 function fromCheckpoint(buf){
 if(!(buf instanceof ArrayBuffer)||buf.byteLength!==576+4*P)throw Error("Invalid checkpoint length");
@@ -71,10 +77,12 @@ for(const l of layers){const n=x.map(z=>norm(z,l.n1)),q=n.map((z,i)=>rope(linear
 x=x.map((z,t)=>{const att=[];for(let h=0;h<H;h++){let o=h*HD,s=[];for(let u=0;u<=t;u++){let a=0;for(let j=0;j<HD;j++)a+=q[t][o+j]*k[u][o+j];s.push(a/Math.sqrt(HD))}const m=Math.max(...s),p=s.map(a=>Math.exp(a-m)),sum=p.reduce((a,b)=>a+b,0);for(let j=0;j<HD;j++){let a=0;for(let u=0;u<=t;u++)a+=p[u]/sum*v[u][o+j];att.push(a)}}const r=linear(att,l.o,D).map((a,i)=>a+z[i]),h2=norm(r,l.n2),g=linear(h2,l.g,F),u=linear(h2,l.u,F),a=g.map((v,i)=>v/(1+Math.exp(-v))*u[i]);return linear(a,l.d,D).map((a,i)=>a+r[i])})}
 const logits=linear(norm(x.at(-1),last),head,V);if(logits.some(x=>!Number.isFinite(x)))throw Error("Non-finite logits");return logits}
 function next(tokens){const logits=logitsFor(tokens);let best=0;for(let j=1;j<V;j++)if(logits[j]>logits[best])best=j;return best}
-function generateIR(prompt,budget=12){if(typeof prompt!=="string"||prompt.length>4096||!Number.isInteger(budget)||budget<1||budget>128)throw Error("IR generation bounds");const context=ids(prompt.trim()+" ");if(!prompt.trim())throw Error("empty prompt");let out="",prefix="";for(let i=0;i<budget;i++){const remain=budget-i,allowed=[];for(const c of A.slice(1)){const p=prefix+c;if(codes.some(w=>w.startsWith(p)&&w.length-prefix.length<=remain))allowed.push(A.indexOf(c))}if(prefix&&lex.has(prefix)&&remain>1&&codes.some(w=>w.length<=remain-1))allowed.push(0);if(!allowed.length){if(prefix&&lex.has(prefix))break;throw Error("IR: no complete word within budget")}const logits=logitsFor(context.slice(-T));let best=allowed[0];for(const j of allowed)if(logits[j]>logits[best])best=j;const ch=A[best];out+=ch;context.push(best);prefix=ch===" "?"":prefix+ch;}const ir=generatedIR(out);return {cvss:out,cqn:decodeIR(ir),ir,generatedSymbols:out.length,policy:"masked-greedy-reviewed-v1"}}
-return Object.freeze({params:P,context:T,generateIR,generate(prompt,steps=12){if(typeof prompt!=="string"||prompt.length>4096||!Number.isInteger(steps)||steps<0||steps>128)throw Error("generation bounds");const a=ids(prompt);if(!a.length)throw Error("empty prompt");for(let i=0;i<steps;i++)a.push(next(a.slice(-T)));return a.map(i=>A[i]).join("")}})
+function* irSteps(prompt,budget=12){if(typeof prompt!=="string"||prompt.length>4096||!Number.isInteger(budget)||budget<1||budget>128)throw Error("IR generation bounds");const context=ids(prompt.trim()+" ");if(!prompt.trim())throw Error("empty prompt");let out="",prefix="";for(let i=0;i<budget;i++){const remain=budget-i,allowed=[...(prefixEdges.get(prefix)||[])].filter(([,cost])=>cost<=remain).map(([id])=>id).sort((a,b)=>a-b);if(prefix&&lex.has(prefix)&&remain>minWord)allowed.push(0);if(!allowed.length){if(prefix&&lex.has(prefix))break;throw Error("IR: no complete word within budget")}const logits=logitsFor(context.slice(-T));let best=allowed[0];for(const j of allowed)if(logits[j]>logits[best])best=j;const ch=A[best];out+=ch;context.push(best);prefix=ch===" "?"":prefix+ch;yield {generated:i+1,budget};}const ir=generatedIR(out);return {cvss:out,cqn:decodeIR(ir),ir,generatedSymbols:out.length,policy:"masked-greedy-reviewed-v1"}}
+function generateIR(prompt,budget=12){const it=irSteps(prompt,budget);let r;do{r=it.next()}while(!r.done);return r.value}
+async function generateIRAsync(prompt,budget=12,options={}){const it=irSteps(prompt,budget);for(;;){options.signal?.throwIfAborted();const r=it.next();if(r.done)return r.value;options.onProgress?.(r.value);await new Promise(resolve=>setTimeout(resolve,0))}}
+return Object.freeze({params:P,context:T,generateIR,generateIRAsync,generate(prompt,steps=12){if(typeof prompt!=="string"||prompt.length>4096||!Number.isInteger(steps)||steps<0||steps>128)throw Error("generation bounds");const a=ids(prompt);if(!a.length)throw Error("empty prompt");for(let i=0;i<steps;i++)a.push(next(a.slice(-T)));return a.map(i=>A[i]).join("")}})
 }
-async function loadModel(options={}){const url=options.url|| (base?new URL("vi-smoke.ckpt",base).href:null),manifest=options.manifest|| (base?new URL("model.json",base).href:null);if(!url||!manifest)throw Error("Specify model and manifest URLs");const r=await fetch(manifest,{credentials:"omit"});if(!r.ok)throw Error("Manifest HTTP "+r.status);const m=await r.json();if(!/^[a-f0-9]{64}$/.test(m.checkpoint_sha256)||m.params!==P||m.checkpoint_bytes!==90048)throw Error("Manifest");const f=await fetch(url,{credentials:"omit"});if(!f.ok)throw Error("Model HTTP "+f.status);const b=await f.arrayBuffer();if(b.byteLength!==90048)throw Error("Model length");const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",b)),x=>x.toString(16).padStart(2,"0")).join("");if(hash!==m.checkpoint_sha256)throw Error("Model SHA-256 mismatch");return fromCheckpoint(b)}
-const api=Object.freeze({version:"0.4.0",codec:cv,ir:irAPI,alphabet:A,normalize,encode:ids,trits,trainBigram:bigram,fromCheckpoint,loadModel,audit:()=>cv.audit(),selfTest(){const s=cv.selfTest();if(!s.ok||s.tests!==23||normalize("Tôi yêu tiếng Việt.")!=="toiy iwy tizb vidf"||trits(26).join()!=="1,1,1"||bigram("ab ab").generate("a",1)!=="ab")throw Error("SDK selftest");return {ok:true,codecTests:23,vocab:27}}});
+async function loadModel(options={}){const url=options.url|| (base?new URL("vi-smoke.ckpt",base).href:null),manifest=options.manifest|| (base?new URL("model.json",base).href:null);if(!url||!manifest)throw Error("Specify model and manifest URLs");const r=await fetch(manifest,{credentials:"omit",cache:"no-cache",signal:options.signal});if(!r.ok)throw Error("Manifest HTTP "+r.status);const m=await r.json();if(!/^[a-f0-9]{64}$/.test(m.checkpoint_sha256)||m.params!==P||m.checkpoint_bytes!==90048)throw Error("Manifest");const f=await fetch(url,{credentials:"omit",cache:"no-cache",signal:options.signal});if(!f.ok)throw Error("Model HTTP "+f.status);const b=await f.arrayBuffer();if(b.byteLength!==90048)throw Error("Model length");const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",b)),x=>x.toString(16).padStart(2,"0")).join("");if(hash!==m.checkpoint_sha256)throw Error("Model SHA-256 mismatch");return fromCheckpoint(b)}
+const api=Object.freeze({version:"0.4.0",revision:"cir-sync-2",codec:cv,ir:irAPI,alphabet:A,normalize,encode:ids,trits,trainBigram:bigram,fromCheckpoint,loadModel,audit:()=>cv.audit(),selfTest(){const s=cv.selfTest();if(!s.ok||s.tests!==23||normalize("Tôi yêu tiếng Việt.")!=="toiy iwy tizb vidf"||trits(26).join()!=="1,1,1"||bigram("ab ab").generate("a",1)!=="ab")throw Error("SDK selftest");return {ok:true,codecTests:23,vocab:27}}});
 if(typeof module==="object"&&module.exports)module.exports=api;else root.VILLM=api;
 })(globalThis);

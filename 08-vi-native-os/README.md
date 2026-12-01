@@ -19,3 +19,6 @@ CDN Chat has explicit local Base27 generation, online DeepSeek Teacher (CQN gene
 
 ## Reversible CVNSS-CIR v1
 Browser SDK adds exact source transport with restore sidecar and a separate generated IR with explicit reviewed-lexicon CQN candidates. `generateIR` masks logits at each step to complete known words within budget; `generate` retains raw reference parity. Chat and live demo use constrained generation. This is a small lexicon, not semantic correctness, not native kernel constrained decoding. The original converter is unchanged. Independent corpus, full lexicon and native implementation remain R&D.
+
+### CIR sync-2
+Single Base27 projection for Unicode pass-through, explicit source-confirmed CVSS (`resolveCVSS`), indexed prefix masking and cancellable async inference. Raw native parity API unchanged. Browser and Node gates verify source confirmation, projection, progress/abort, and the existing native checkpoint. Lexicon remains small; no language quality or live DeepSeek API certification.
