@@ -4,4 +4,10 @@ assert(sdk.selfTest().ok);assert.deepEqual(sdk.encode(" az"),[0,1,26]);assert.eq
 const model=sdk.fromCheckpoint(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength));
 for(const [i,p] of ["toiy ","chugj ta "].entries())assert.equal(model.generate(p,12),m.samples[i]);
 assert.throws(()=>sdk.fromCheckpoint(new ArrayBuffer(20)));
+for(const s of ["Tôi yêu tiếng Việt!  Hòa bình.","oà òa uỷ ủy","ed os od of es","Tiếng Việt\n123 / ABC 😀","a\u0301","  ",""]){const ir=sdk.ir.encode(s);assert.equal(sdk.ir.decode(JSON.parse(JSON.stringify(ir))),s)}
+for(const s of ["abc","zzzz","t","ed","toiy xyz","toiy  cha","toiy "])assert.throws(()=>sdk.ir.validateGenerated(s));
+for(const {code,cqn} of sdk.ir.lexicon()){const ir=sdk.ir.validateGenerated(code);assert.equal(sdk.ir.decode(ir),cqn);assert.equal(sdk.normalize(cqn),code)}
+for(const p of ["toiy ","chugj ta ","toiy iwy tizb vidf"])for(const n of [1,2,4,12,32]){const g=model.generateIR(p,n);assert(g.generatedSymbols<=n);assert.equal(sdk.ir.decode(g.ir),g.cqn);assert.equal(sdk.normalize(g.cqn),g.cvss);assert.deepEqual(model.generateIR(p,n),g)}
+const tampered=sdk.ir.validateGenerated("toiy");tampered.words[0].cqn="sai";assert.throws(()=>sdk.ir.decode(tampered));
+console.log("PASS CIR source exact, rejected raw, lexicon candidates, masked generation and tampering");
 console.log("PASS CDN UMD/CommonJS + real checkpoint greedy parity");

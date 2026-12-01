@@ -16,3 +16,6 @@ See [CDN model card](https://xulytiengviet.github.io/vi.llm.asm/cdn/v0.4.0/#mode
 
 ## CVNSS4.0 Generative Chat Studio
 CDN Chat has explicit local Base27 generation, online DeepSeek Teacher (CQN generation then converter) and experimental direct CVSS output with alphabet/canonical roundtrip rejection. No automatic fallback, no persistent key/history; explicit JSONL export with training_ready=false. DeepSeek is not CVNSS-trained and cannot replace native student. Tests mock external API; live API requires user key and CORS support. See [Chat](https://xulytiengviet.github.io/vi.llm.asm/cdn/v0.4.0/#chat).
+
+## Reversible CVNSS-CIR v1
+Browser SDK adds exact source transport with restore sidecar and a separate generated IR with explicit reviewed-lexicon CQN candidates. `generateIR` masks logits at each step to complete known words within budget; `generate` retains raw reference parity. Chat and live demo use constrained generation. This is a small lexicon, not semantic correctness, not native kernel constrained decoding. The original converter is unchanged. Independent corpus, full lexicon and native implementation remain R&D.

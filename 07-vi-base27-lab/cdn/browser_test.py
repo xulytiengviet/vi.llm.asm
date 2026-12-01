@@ -14,11 +14,14 @@ try:
         assert page.locator("#training tbody tr").count()==9
         result=page.evaluate("""async()=>{const a=VILLM.selfTest();const m=await VILLM.loadModel();const r=await (await fetch('model.json')).json();if(m.generate('toiy ',12)!==r.samples[0])throw Error('UMD parity');const esm=await import('./vi-llm.mjs');const n=await esm.loadModel();if(n.generate('chugj ta ',12)!==r.samples[1])throw Error('ESM parity');return a}""")
         assert result["ok"]
+        page.locator("#ir-check").click()
+        assert '"exact": true' in page.locator("#ir-result").text_content()
         # Local mode, then mocked DeepSeek: never calls paid endpoint in CI.
         page.locator("#chat-input").fill("Tôi yêu tiếng Việt")
         page.locator("#chat-send").click()
         page.wait_for_function("document.querySelector('#chat-status').textContent.includes('[ DONE ]')")
         assert page.locator("#chat-log article").count()==2
+        assert "cvnss-cir-v1" in page.locator("#chat-log").text_content()
         page.select_option("#chat-mode","teacher")
         page.locator("#ds-key").fill("sk-mock-test")
         calls=[]
