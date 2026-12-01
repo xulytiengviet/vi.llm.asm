@@ -150,3 +150,6 @@ We keep `main` strictly focused on zero-bloat x86-64 assembly, bare-metal OSes, 
 **License:** [MIT](LICENSE)
 
 Phase 07 RC2 includes a Pascal-inspired directory UI and the original CVNSS4.0 converter under separate rights. See [converter notice](07-vi-base27-lab/converter/NOTICE.txt).
+
+## CDN SDK 0.4.0
+[Integration / live demo](https://xulytiengviet.github.io/vi.llm.asm/cdn/v0.4.0/). Pages builds the exact bundled codec + MIT SDK, trains Phase 08, verifies 10 gates, tests UMD and ESM against native samples, and publishes the model and kernel. Browser inference is an independent JS reference, not bare-metal execution. Version path fixes SDK source ABI, model hash is in the per-build manifest; not an immutable release tag.

@@ -2,7 +2,7 @@ name: VI Lab Pages
 on:
   push:
     branches: [main]
-    paths: ['07-vi-base27-lab/**', '.github/workflows/vi-lab-pages.yml']
+    paths: ['07-vi-base27-lab/**', '08-vi-native-os/**', '03-minigpt-train/**', 'shared/**', 'Makefile', '.github/workflows/vi-lab-pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,6 +31,23 @@ jobs:
       - run: pip install playwright==1.51.0
       - run: python -m playwright install --with-deps chromium
       - run: python 07-vi-base27-lab/browser_test.py --engine chromium
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: sudo apt-get update && sudo apt-get install -y nasm binutils gcc make qemu-system-x86 grub-common
+      - run: python3 08-vi-native-os/verify.py
+      - name: Package versioned CDN with verified model
+        run: |
+          mkdir -p site/cdn/v0.4.0
+          cp 07-vi-base27-lab/cdn/v0.4.0/{index.html,vi-llm.mjs} site/cdn/v0.4.0/
+          cat 07-vi-base27-lab/converter/CONVERTER.JS > site/cdn/v0.4.0/vi-llm.js
+          printf '\n;\n' >> site/cdn/v0.4.0/vi-llm.js
+          cat 07-vi-base27-lab/cdn/v0.4.0/sdk.js >> site/cdn/v0.4.0/vi-llm.js
+          cp build/vi-native/{vi-smoke.ckpt,vi-os.elf} site/cdn/v0.4.0/
+          cp build/vi-native/report.json site/cdn/v0.4.0/model.json
+          (cd site/cdn/v0.4.0 && sha256sum vi-llm.js vi-llm.mjs vi-smoke.ckpt vi-os.elf model.json > SHA256SUMS)
+          node 07-vi-base27-lab/cdn/test.cjs site/cdn/v0.4.0
+          python3 07-vi-base27-lab/cdn/browser_test.py site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

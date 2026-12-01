@@ -1,0 +1,6 @@
+import "./vi-llm.js";
+const sdk=globalThis.VILLM;
+if(!sdk)throw Error("VILLM initialization failed");
+export default sdk;
+export const {codec, normalize, encode, trits, trainBigram, fromCheckpoint, audit, selfTest}=sdk;
+export const loadModel=(opts={})=>sdk.loadModel({url:new URL("./vi-smoke.ckpt",import.meta.url).href,manifest:new URL("./model.json",import.meta.url).href,...opts});
